@@ -12,6 +12,14 @@ L’interface utilise les polices Manrope, JetBrains Mono et Press Start 2P ains
 
 L’application doit pouvoir accéder à Internet pour rechercher dans le catalogue Steam. Aucun compte ni aucune clé API ne sont nécessaires.
 
+## Déployer sur Vercel
+
+1. Poussez le dépôt sur GitHub, puis importez-le dans Vercel en tant que nouveau projet.
+2. Gardez le répertoire racine du dépôt. Le fichier `vercel.json` configure la commande de build et le dossier de sortie.
+3. Lancez le déploiement. Vercel installe les dépendances, construit les ressources statiques et déploie les routes API Steam comme fonctions Node.js.
+
+Aucune variable d’environnement n’est nécessaire. Le backlog reste enregistré dans le stockage local du navigateur et n’est pas synchronisé entre appareils.
+
 ## Lancer avec Node.js
 
 Node.js 20 ou plus récent est nécessaire. Installez les dépendances une première fois avec `npm install`, puis lancez depuis ce dossier :

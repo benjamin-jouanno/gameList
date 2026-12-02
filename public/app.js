@@ -5,6 +5,11 @@ const statusNames = {
   doing: "En cours",
   done: "Terminé",
 };
+const emptyMessages = {
+  todo: "Lancez une recherche pour ajouter votre premier jeu.",
+  doing: "Glissez un jeu ici quand votre aventure commence.",
+  done: "Vos prochaines victoires s’afficheront ici.",
+};
 
 const searchForm = document.querySelector("#search-form");
 const searchInput = document.querySelector("#game-search");
@@ -24,7 +29,7 @@ let selectedIndex = -1;
 function loadGames() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (!Array.isArray(stored)) throw new Error("La liste sauvegardée est invalide.");
+    if (!Array.isArray(stored)) throw new Error("Le backlog sauvegardé est invalide.");
     return stored.filter((game) =>
       game &&
       Number.isInteger(game.id) &&
@@ -32,8 +37,8 @@ function loadGames() {
       statuses.includes(game.status),
     );
   } catch (error) {
-    console.error("Impossible de lire la liste sauvegardée :", error);
-    showToast("La liste ne peut pas être lue. Vérifiez les paramètres de stockage du navigateur.");
+    console.error("Impossible de lire le backlog sauvegardé :", error);
+    showToast("Le backlog ne peut pas être lu. Vérifiez les paramètres de stockage du navigateur.");
     return [];
   }
 }
@@ -44,8 +49,8 @@ function saveGames(nextGames) {
     games = nextGames;
     return true;
   } catch (error) {
-    console.error("Impossible d’enregistrer la liste :", error);
-    showToast("Enregistrement impossible. L’espace de stockage du navigateur est peut-être plein.");
+    console.error("Impossible d’enregistrer le backlog :", error);
+    showToast("Enregistrement du backlog impossible. L’espace de stockage du navigateur est peut-être plein.");
     return false;
   }
 }
@@ -178,7 +183,7 @@ async function addGame(result, button) {
     if (!response.ok) throw new Error(details.error || "Impossible de charger la fiche du jeu.");
     if (games.some((game) => game.id === details.id)) {
       button.querySelector(".suggestion-action").textContent = "Ajouté";
-      showToast(`${details.name} est déjà dans votre liste.`);
+      showToast(`${details.name} est déjà dans votre backlog.`);
       return;
     }
 
@@ -209,23 +214,49 @@ function clearSuggestions() {
 
 function renderBoard() {
   for (const status of statuses) {
-    const list = document.querySelector(`[data-list="${status}"]`);
-    const gamesInStatus = games.filter((game) => game.status === status);
+    const column = document.querySelector(`[data-status="${status}"]`);
+    const list = column.querySelector(`[data-list="${status}"]`);
+    const sortMode = column.querySelector(".column-sort").value;
+    const compareByName = (first, second) =>
+      first.name.localeCompare(second.name, "fr", { sensitivity: "base" });
+    const gamesInStatus = games
+      .filter((game) => game.status === status)
+      .sort((first, second) => {
+        if (sortMode === "name") return compareByName(first, second);
+
+        const firstAddedAt = Number(first.addedAt) || 0;
+        const secondAddedAt = Number(second.addedAt) || 0;
+        const direction = sortMode === "oldest" ? 1 : -1;
+        return direction * (firstAddedAt - secondAddedAt) || compareByName(first, second);
+      });
     list.replaceChildren();
 
     if (!gamesInStatus.length) {
-      const empty = makeElement("p", "empty-state",
-        status === "todo" ? "Aucun jeu pour le moment." : "Rien pour le moment.");
-      list.append(empty);
+      list.append(makeElement("p", "empty-state", emptyMessages[status]));
     } else {
       for (const game of gamesInStatus) {
-        const card = makeElement("button", "game-card");
-        card.type = "button";
+        const card = makeElement("article", "game-card");
+        card.dataset.gameId = String(game.id);
         card.draggable = true;
-        card.setAttribute("aria-label", `Voir la fiche de ${game.name}`);
-        card.append(makeImage(game.image, "", "game-image"));
-        card.append(makeElement("span", "game-name", game.name));
-        card.addEventListener("click", () => openGameDetails(game.id));
+        const openButton = makeElement("button", "game-card-open");
+        openButton.type = "button";
+        openButton.setAttribute("aria-label", `Voir la fiche de ${game.name}`);
+        openButton.append(makeImage(game.image, "", "game-image"));
+        openButton.append(makeElement("span", "game-name", game.name));
+        openButton.addEventListener("click", () => openGameDetails(game.id));
+        card.append(openButton);
+
+        const nextStatus = statuses[(statuses.indexOf(status) + 1) % statuses.length];
+        const moveButton = makeElement("button", "game-move-button");
+        moveButton.type = "button";
+        moveButton.setAttribute("aria-label", `Déplacer ${game.name} vers ${statusNames[nextStatus]}`);
+        moveButton.append(makeElement("span", "", `Vers ${statusNames[nextStatus]}`), makeIcon("chevron-right"));
+        moveButton.addEventListener("click", () => {
+          if (!updateGameStatus(game.id, nextStatus)) return;
+          document.querySelector(`[data-game-id="${game.id}"] .game-move-button`)?.focus();
+        });
+        card.append(moveButton);
+
         card.addEventListener("dragstart", (event) => {
           event.dataTransfer.effectAllowed = "move";
           event.dataTransfer.setData("text/game-todo-id", String(game.id));
@@ -243,6 +274,17 @@ function renderBoard() {
 
     document.querySelector(`#${status}-count`).textContent = String(gamesInStatus.length);
   }
+
+  const totalGames = games.length;
+  const completedGames = games.filter((game) => game.status === "done").length;
+  const completionPercent = totalGames ? Math.round((completedGames / totalGames) * 100) : 0;
+  const progress = document.querySelector("#completion-progress");
+  document.querySelector("#total-count").textContent = String(totalGames).padStart(2, "0");
+  document.querySelector("#completed-count").textContent = String(completedGames);
+  document.querySelector("#completion-rate").textContent = `${completionPercent}%`;
+  document.querySelector("#progress-fill").style.width = `${completionPercent}%`;
+  progress.setAttribute("aria-valuenow", String(completionPercent));
+  progress.setAttribute("aria-valuetext", `${completedGames} jeux terminés sur ${totalGames}`);
 }
 
 function openGameDetails(id) {
@@ -304,7 +346,7 @@ function renderGameDetails(game) {
   }
 
   const remove = makeElement("button", "remove-button");
-  remove.append(makeIcon("trash-2"), makeElement("span", "", "Retirer de ma liste"));
+  remove.append(makeIcon("trash-2"), makeElement("span", "", "Retirer du backlog"));
   remove.type = "button";
   remove.addEventListener("click", () => removeGame(game.id));
   actions.append(remove);
@@ -314,14 +356,19 @@ function renderGameDetails(game) {
 
 function updateGameStatus(id, status) {
   const currentGame = games.find((game) => game.id === id);
-  if (!currentGame || currentGame.status === status) return;
+  if (!currentGame || currentGame.status === status) return false;
 
   const nextGames = games.map((game) => game.id === id ? { ...game, status } : game);
-  if (saveGames(nextGames)) {
-    renderBoard();
-    const updatedGame = games.find((game) => game.id === id);
-    if (updatedGame) renderGameDetails(updatedGame);
-  }
+  if (!saveGames(nextGames)) return false;
+
+  renderBoard();
+  const updatedGame = games.find((game) => game.id === id);
+  if (updatedGame) renderGameDetails(updatedGame);
+  return true;
+}
+
+for (const sortSelect of document.querySelectorAll(".column-sort")) {
+  sortSelect.addEventListener("change", renderBoard);
 }
 
 for (const column of document.querySelectorAll(".status-column")) {
@@ -351,7 +398,7 @@ function removeGame(id) {
   if (saveGames(games.filter((game) => game.id !== id))) {
     renderBoard();
     gameDialog.close();
-    showToast(`${name || "Jeu"} retiré de votre liste.`);
+    showToast(`${name || "Jeu"} retiré du backlog.`);
   }
 }
 

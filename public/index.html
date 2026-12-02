@@ -3,30 +3,52 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#091426">
-    <meta name="description" content="Votre liste personnelle de jeux vidéo à découvrir.">
-    <title>Ma ludothèque</title>
+    <meta name="theme-color" content="#0d0e13">
+    <meta name="description" content="Votre backlog personnel de jeux vidéo à découvrir.">
+    <title>Mon backlog</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/press-start-2p-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
     <main class="page">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Ma ludothèque, accueil">
+        <a class="brand" href="/" aria-label="Mon backlog, accueil">
           <span class="brand-mark" aria-hidden="true"><span class="icon" data-icon="gamepad-2"></span></span>
-          <span>ma ludothèque</span>
+          <span>mon backlog</span>
         </a>
-        <span class="local-note"><span class="local-dot"></span> Enregistrée sur cet appareil</span>
+        <span class="local-note"><span class="local-dot"></span> Backlog enregistré sur cet appareil</span>
       </header>
 
       <section class="intro">
-        <p class="eyebrow">VOTRE COLLECTION PERSONNELLE</p>
-        <h1>À quoi on joue ?</h1>
-        <p>Gardez vos envies de jeux à portée de main.</p>
-        <span class="intro-sparkle icon" data-icon="sparkles" aria-hidden="true"></span>
+        <div class="intro-copy">
+          <p class="eyebrow">VOTRE BACKLOG PERSONNEL</p>
+          <h1>À quoi on <span>joue&nbsp;?</span></h1>
+          <p>Gardez vos envies de jeux à portée de main.</p>
+        </div>
+        <aside class="library-widget" aria-label="Progression de votre backlog">
+          <div class="widget-heading">
+            <span class="widget-symbol icon" data-icon="gamepad-2" aria-hidden="true"></span>
+            <span>VOTRE SAUVEGARDE</span>
+            <span class="widget-local"><span class="local-dot"></span> LOCALE</span>
+          </div>
+          <div class="widget-total">
+            <strong id="total-count">00</strong>
+            <span>JEUX DANS VOTRE BACKLOG</span>
+          </div>
+          <div id="completion-progress" class="widget-progress" role="progressbar"
+            aria-label="Progression des jeux terminés" aria-valuemin="0" aria-valuemax="100"
+            aria-valuenow="0" aria-valuetext="0 jeu terminé sur 0">
+            <span id="progress-fill"></span>
+          </div>
+          <div class="widget-foot">
+            <span><strong id="completed-count">0</strong> terminés</span>
+            <span id="completion-rate">0%</span>
+          </div>
+        </aside>
       </section>
 
       <form id="search-form" class="search-section" aria-label="Rechercher un jeu">
@@ -40,12 +62,27 @@
         <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
       </form>
 
-      <section class="backlog" aria-label="Ma liste de jeux">
+      <section class="backlog" aria-label="Mon backlog">
+        <div class="backlog-heading">
+          <div>
+            <p class="eyebrow">LE CARNET DE JEU</p>
+            <h2>Votre backlog</h2>
+          </div>
+          <p>Trois étapes. À vous de jouer.</p>
+        </div>
         <div class="board">
           <section class="status-column" data-status="todo" aria-labelledby="todo-heading">
             <div class="section-heading">
               <span class="status-icon todo-icon icon" data-icon="library-big" aria-hidden="true"></span>
-              <h2 id="todo-heading">À jouer</h2><span id="todo-count" class="count">0</span>
+              <h3 id="todo-heading">À jouer</h3><span id="todo-count" class="count">0</span>
+            </div>
+            <div class="column-tools">
+              <label class="sr-only" for="todo-sort">Trier la colonne À jouer</label>
+              <select id="todo-sort" class="column-sort">
+                <option value="recent">Ajout récent</option>
+                <option value="oldest">Ajout ancien</option>
+                <option value="name">Titre A à Z</option>
+              </select>
             </div>
             <div class="game-grid" data-list="todo"></div>
             <p class="drop-hint">Déposez le jeu ici</p>
@@ -54,7 +91,15 @@
           <section class="status-column" data-status="doing" aria-labelledby="doing-heading">
             <div class="section-heading">
               <span class="status-icon doing-icon icon" data-icon="circle-play" aria-hidden="true"></span>
-              <h2 id="doing-heading">En cours</h2><span id="doing-count" class="count">0</span>
+              <h3 id="doing-heading">En cours</h3><span id="doing-count" class="count">0</span>
+            </div>
+            <div class="column-tools">
+              <label class="sr-only" for="doing-sort">Trier la colonne En cours</label>
+              <select id="doing-sort" class="column-sort">
+                <option value="recent">Ajout récent</option>
+                <option value="oldest">Ajout ancien</option>
+                <option value="name">Titre A à Z</option>
+              </select>
             </div>
             <div class="game-grid" data-list="doing"></div>
             <p class="drop-hint">Déposez le jeu ici</p>
@@ -63,7 +108,15 @@
           <section class="status-column" data-status="done" aria-labelledby="done-heading">
             <div class="section-heading">
               <span class="status-icon done-icon icon" data-icon="circle-check" aria-hidden="true"></span>
-              <h2 id="done-heading">Terminés</h2><span id="done-count" class="count">0</span>
+              <h3 id="done-heading">Terminés</h3><span id="done-count" class="count">0</span>
+            </div>
+            <div class="column-tools">
+              <label class="sr-only" for="done-sort">Trier la colonne Terminés</label>
+              <select id="done-sort" class="column-sort">
+                <option value="recent">Ajout récent</option>
+                <option value="oldest">Ajout ancien</option>
+                <option value="name">Titre A à Z</option>
+              </select>
             </div>
             <div class="game-grid" data-list="done"></div>
             <p class="drop-hint">Déposez le jeu ici</p>
@@ -71,7 +124,7 @@
         </div>
       </section>
 
-      <footer>Les jeux et leurs informations proviennent de Steam. Votre liste reste privée.</footer>
+      <footer>Les jeux et leurs informations proviennent de Steam. Votre backlog reste privé.</footer>
     </main>
 
     <dialog id="game-dialog" aria-labelledby="dialog-title">

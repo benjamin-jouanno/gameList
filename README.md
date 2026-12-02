@@ -1,8 +1,8 @@
-# Ma ludothèque
+# Mon backlog
 
-Une liste de jeux légère pour votre serveur personnel. Recherchez un jeu dans le catalogue Steam en saisissant son nom, puis lancez la recherche avec le bouton ou la touche Entrée. Les suggestions apparaissent aussi pendant la saisie. Glissez-déposez une jaquette dans la colonne **À jouer**, **En cours** ou **Terminés** pour changer son statut, ou sélectionnez le statut depuis sa fiche détaillée.
+Un backlog de jeux léger pour votre serveur personnel. Recherchez un jeu dans le catalogue Steam en saisissant son nom, puis ajoutez-le à votre backlog depuis les suggestions. Triez chaque colonne par date d’ajout ou par titre, faites avancer un jeu avec son bouton d’action, ou glissez-déposez sa jaquette dans la colonne **À jouer**, **En cours** ou **Terminés** pour changer son statut. Le statut peut aussi être modifié depuis la fiche détaillée.
 
-L’interface utilise les polices Manrope et JetBrains Mono ainsi que les icônes Lucide, servies localement par le serveur.
+L’interface utilise les polices Manrope, JetBrains Mono et Press Start 2P ainsi que les icônes Lucide, servies localement par le serveur.
 
 ## Déployer sur ZimaOS avec Docker Compose
 
@@ -24,4 +24,4 @@ Ouvrez `http://localhost:3000`. Définissez la variable d’environnement `PORT`
 
 ## Stockage
 
-La liste est enregistrée dans le stockage local du navigateur sur l’appareil utilisé. Elle n’est pas stockée dans le conteneur et n’est pas partagée entre appareils ou utilisateurs. Effacer les données du site dans le navigateur supprimera la liste.
+Le backlog est enregistré dans le stockage local du navigateur sur l’appareil utilisé. Il n’est pas stocké dans le conteneur et n’est pas partagé entre appareils ou utilisateurs. Effacer les données du site dans le navigateur supprimera le backlog.

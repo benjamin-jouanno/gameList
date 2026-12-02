@@ -15,7 +15,7 @@ L’application doit pouvoir accéder à Internet pour rechercher dans le catalo
 ## Déployer sur Vercel
 
 1. Poussez le dépôt sur GitHub, puis importez-le dans Vercel en tant que nouveau projet.
-2. Gardez le répertoire racine du dépôt. Le fichier `vercel.json` configure la commande de build et le dossier de sortie.
+2. Gardez le répertoire racine du dépôt. Le fichier `vercel.json` sélectionne le preset **Other**, lance la commande de build et définit le dossier de sortie.
 3. Lancez le déploiement. Vercel installe les dépendances, construit les ressources statiques et déploie les routes API Steam comme fonctions Node.js.
 
 Aucune variable d’environnement n’est nécessaire. Le backlog reste enregistré dans le stockage local du navigateur et n’est pas synchronisé entre appareils.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#091426">
+    <meta name="description" content="Votre liste personnelle de jeux vidéo à découvrir.">
+    <title>Ma ludothèque</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Ma ludothèque, accueil">
+          <span class="brand-mark" aria-hidden="true"><span class="icon" data-icon="gamepad-2"></span></span>
+          <span>ma ludothèque</span>
+        </a>
+        <span class="local-note"><span class="local-dot"></span> Enregistrée sur cet appareil</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">VOTRE COLLECTION PERSONNELLE</p>
+        <h1>À quoi on joue ?</h1>
+        <p>Gardez vos envies de jeux à portée de main.</p>
+        <span class="intro-sparkle icon" data-icon="sparkles" aria-hidden="true"></span>
+      </section>
+
+      <form id="search-form" class="search-section" aria-label="Rechercher un jeu">
+        <label class="sr-only" for="game-search">Rechercher un jeu</label>
+        <span class="search-icon icon" data-icon="search" aria-hidden="true"></span>
+        <input id="game-search" type="search" placeholder="Rechercher un jeu…" maxlength="100"
+          autocomplete="off" role="combobox" aria-autocomplete="list"
+          aria-controls="search-results" aria-expanded="false" required>
+        <button id="search-button" class="search-button" type="submit">Rechercher <span class="icon" data-icon="search" aria-hidden="true"></span></button>
+        <div id="search-results" class="search-results" role="listbox" aria-label="Suggestions de jeux"></div>
+        <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="backlog" aria-label="Ma liste de jeux">
+        <div class="board">
+          <section class="status-column" data-status="todo" aria-labelledby="todo-heading">
+            <div class="section-heading">
+              <span class="status-icon todo-icon icon" data-icon="library-big" aria-hidden="true"></span>
+              <h2 id="todo-heading">À jouer</h2><span id="todo-count" class="count">0</span>
+            </div>
+            <div class="game-grid" data-list="todo"></div>
+            <p class="drop-hint">Déposez le jeu ici</p>
+          </section>
+
+          <section class="status-column" data-status="doing" aria-labelledby="doing-heading">
+            <div class="section-heading">
+              <span class="status-icon doing-icon icon" data-icon="circle-play" aria-hidden="true"></span>
+              <h2 id="doing-heading">En cours</h2><span id="doing-count" class="count">0</span>
+            </div>
+            <div class="game-grid" data-list="doing"></div>
+            <p class="drop-hint">Déposez le jeu ici</p>
+          </section>
+
+          <section class="status-column" data-status="done" aria-labelledby="done-heading">
+            <div class="section-heading">
+              <span class="status-icon done-icon icon" data-icon="circle-check" aria-hidden="true"></span>
+              <h2 id="done-heading">Terminés</h2><span id="done-count" class="count">0</span>
+            </div>
+            <div class="game-grid" data-list="done"></div>
+            <p class="drop-hint">Déposez le jeu ici</p>
+          </section>
+        </div>
+      </section>
+
+      <footer>Les jeux et leurs informations proviennent de Steam. Votre liste reste privée.</footer>
+    </main>
+
+    <dialog id="game-dialog" aria-labelledby="dialog-title">
+      <button id="dialog-close" class="close-button" type="button" aria-label="Fermer"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
+      <div id="dialog-content"></div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
